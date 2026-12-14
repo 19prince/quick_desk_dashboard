@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_quick_desk" model="ir.actions.client">
+        <field name="name">Quick Desk</field>
+        <field name="tag">quick_desk_dashboard.main</field>
+        <field name="path">quick-desk</field>
+    </record>
+
+    <!-- Admin-only is a UI gate: client actions take no groups, so a non-admin can open
+         /odoo/quick-desk and sees the warning. Safe because every read uses normal ORM access
+         (no sudo). Any future server method that reads with elevated rights needs its own admin check. -->
+    <menuitem id="menu_quick_desk_root"
+              name="Quick Desk"
+              action="action_quick_desk"
+              groups="base.group_system"
+              sequence="1"
+              web_icon="fa fa-sitemap,#FFFFFF,#071222"/>
+</odoo>

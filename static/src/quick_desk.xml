@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="quick_desk_dashboard.QuickDesk">
+        <div class="o_action o_qdd_dashboard h-100 overflow-auto">
+            <div t-if="!isSystem" class="alert alert-warning m-4">This dashboard is for administrators.</div>
+            <div t-elif="isEmpty" class="alert alert-info m-4">Nothing to show: none of the screens on this dashboard are in your menus.</div>
+            <div t-else="" class="o_qdd_canvas" t-att-style="canvasStyle">
+                <section t-foreach="lanes" t-as="lane" t-key="lane.name" class="o_qdd_lane" t-att-style="lane.style">
+                    <h2 class="o_qdd_lane_title" t-esc="lane.name"/>
+                </section>
+                <svg class="o_qdd_arrows" aria-hidden="true">
+                    <defs>
+                        <marker id="o_qdd_head" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="4" refY="7" orient="auto">
+                            <path d="M0 0L14 7L0 14z"/>
+                        </marker>
+                    </defs>
+                    <path t-foreach="arrows" t-as="d" t-key="d" class="o_qdd_arrow" t-att-d="d" marker-end="url(#o_qdd_head)"/>
+                </svg>
+                <t t-foreach="tiles" t-as="tile" t-key="tile.id">
+                    <button type="button" class="o_qdd_tile" t-att-style="tile.style" t-on-click="() => this.open(tile)"
+                            t-att-title="tile.count ? tile.count + ' ' + tile.badge[2] : false">
+                        <img class="o_qdd_icon" t-att-src="tile.icon" alt=""/>
+                        <span t-if="tile.count" class="o_qdd_count" t-esc="tile.count"/>
+                        <span class="o_qdd_label" t-esc="tile.label"/>
+                    </button>
+                </t>
+                <section t-if="hasAccounting" class="o_qdd_lane o_qdd_snapshot" t-att-style="snapshotStyle">
+                    <div class="d-flex align-items-center justify-content-between gap-2">
+                        <h2 class="o_qdd_snapshot_title mb-0">Snapshot</h2>
+                        <select class="form-select form-select-sm w-auto" aria-label="Period" t-att-disabled="!companyId"
+                                t-on-change="(ev) => this.loadReport(+ev.target.value)">
+                            <t t-foreach="periods" t-as="period" t-key="period[0]">
+                                <option t-att-value="period[0]" t-att-selected="period[0] === report.days" t-esc="period[1]"/>
+                            </t>
+                        </select>
+                    </div>
+                    <small class="d-block text-muted text-truncate mb-1" t-att-title="companyName" t-esc="companyName"/>
+                    <p t-if="report.error" class="text-muted small m-0">Snapshot unavailable for your access rights.</p>
+                    <t t-foreach="report.rows" t-as="row" t-key="row.label">
+                        <button type="button" class="o_qdd_metric" t-att-title="row.hint" t-att-class="{ 'opacity-25': report.loading }"
+                                t-att-aria-busy="report.loading ? 'true' : 'false'" t-on-click="() => this.open(row)">
+                            <span class="o_qdd_metric_label" t-esc="row.label"/>
+                            <span class="o_qdd_metric_value" t-esc="row.value"/>
+                            <span class="o_qdd_metric_note" t-esc="row.note"/>
+                        </button>
+                    </t>
+                    <p t-if="report.rows.length" class="text-muted small m-0 mt-1">Registered payments may still be awaiting a bank match.</p>
+                </section>
+            </div>
+        </div>
+    </t>
+</templates>
